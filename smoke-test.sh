@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Starts the image like the NAS stack does and reads one page of a test comic.
+set -euo pipefail
+image=$1
+base=http://127.0.0.1:8100
+work=$(mktemp -d)
+mkdir "$work/data" "$work/comics"
+trap 'docker logs hermes-test 2>&1 | tail -40; docker rm -f hermes-test >/dev/null' EXIT
+
+python3 - "$work" <<'PY'
+import struct, sys, zipfile, zlib
+def chunk(t, d):
+    return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+def png(v):
+    raw = b"".join(b"\0" + bytes([v, 80, 160]) * 200 for _ in range(300))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 200, 300, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+work = sys.argv[1]
+with zipfile.ZipFile(f"{work}/comics/Test Comic 001.cbz", "w") as z:
+    for i in range(3):
+        z.writestr(f"{i+1:03}.png", png(i * 60))
+open(f"{work}/page1.png", "wb").write(png(0))
+PY
+
+# Quotes and backslashes must survive the JSON conversion.
+export ADMIN_PASSWORD='Te"st\pass $word 123'
+docker run -d --name hermes-test -p 127.0.0.1:8100:8100 \
+  --security-opt no-new-privileges:true \
+  -e HERMES_PUBLIC_ORIGIN=$base -e ADMIN_USER=tester -e ADMIN_PASSWORD \
+  -e EXTRA_GROUPS=101 \
+  -v "$work/data:/data" -v "$work/comics:/comics:ro" "$image"
+
+wait_healthy() {
+  for _ in $(seq 60); do
+    [ "$(docker inspect -f '{{.State.Health.Status}}' hermes-test)" = healthy ] && return
+    sleep 2
+  done
+  echo "container did not become healthy"; exit 1
+}
+login() {
+  csrf=$(jq -nc '{username: "tester", password: env.ADMIN_PASSWORD}' |
+    curl -fsS -c "$work/cookies" -H "Origin: $base" -H 'Content-Type: application/json' \
+      --data-binary @- $base/api/auth/login | jq -er .csrf)
+}
+post() {
+  curl -fsS -b "$work/cookies" -H "Origin: $base" -H "X-Hermes-CSRF: $csrf" \
+    -H 'Content-Type: application/json' -X POST "$@"
+}
+
+wait_healthy
+curl -fsS $base/ | grep -qi '<div id="root"'
+[ "$(curl -s -o /dev/null -w '%{http_code}' $base/api/books)" = 401 ]
+[ "$(docker exec hermes-test stat -c %u /proc/1)" = 1026 ]
+login
+lib=$(post -d '{"name":"Test","rootPath":"/comics","type":"comics"}' $base/api/libraries | jq -er .id)
+post "$base/api/libraries/$lib/scan"; echo
+book=$(curl -fsS -b "$work/cookies" "$base/api/books?libraryId=$lib" |
+  jq -er '.books[0].id')
+curl -fsS -b "$work/cookies" "$base/api/books/$book/page/1" -o "$work/out.png"
+cmp "$work/out.png" "$work/page1.png"
+
+# Accounts must survive an update, and the database must be saved before it.
+docker exec hermes-test sh -c 'echo 0.0.0 > /data/.version'
+docker restart -t 70 hermes-test >/dev/null
+wait_healthy
+login
+docker exec hermes-test sh -c 'ls /data/backups/*/hermes.db'
+echo "smoke test passed"

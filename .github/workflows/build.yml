@@ -1,0 +1,77 @@
+name: build
+
+on:
+  schedule:
+    - cron: "23 4 * * *" # daily check for a new Hermes version
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # records the new version in version.env
+  packages: write
+  actions: write # keeps the schedule alive
+
+concurrency: build
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Look for a new Hermes version
+        id: check
+        run: |
+          bash latest-version.sh > latest.env
+          cat latest.env | tee -a "$GITHUB_ENV"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && cmp -s latest.env version.env; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Keep the schedule alive
+        # GitHub disables schedules in public repositories after 60 days without activity.
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: docker/setup-buildx-action@v4
+        if: steps.check.outputs.build == 'true'
+      - name: Build
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: hermes:test
+          build-args: |
+            HERMES_COMMIT=${{ env.HERMES_COMMIT }}
+            HERMES_VERSION=${{ env.HERMES_VERSION }}
+          labels: |
+            org.opencontainers.image.version=${{ env.HERMES_VERSION }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - name: Smoke test
+        if: steps.check.outputs.build == 'true'
+        run: bash smoke-test.sh hermes:test
+      - uses: docker/login-action@v4
+        if: steps.check.outputs.build == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Publish the tested image
+        if: steps.check.outputs.build == 'true'
+        run: |
+          for tag in "$HERMES_VERSION" latest; do
+            docker tag hermes:test "ghcr.io/$GITHUB_REPOSITORY_OWNER/hermes:$tag"
+            docker push "ghcr.io/$GITHUB_REPOSITORY_OWNER/hermes:$tag"
+          done
+      - name: Record the version
+        if: steps.check.outputs.build == 'true'
+        run: |
+          mv latest.env version.env
+          git diff --quiet version.env && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Hermes to $HERMES_VERSION" version.env
+          git push

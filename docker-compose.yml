@@ -1,0 +1,23 @@
+services:
+  hermes:
+    image: ghcr.io/supaeasy/hermes:latest
+    container_name: hermes
+    restart: unless-stopped
+    ports:
+      - "8100:8100"
+    environment:
+      # Exactly the address you type into the browser
+      HERMES_PUBLIC_ORIGIN: http://${NAS_IP}:8100
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      # Only used on the first start, at least 12 characters
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PUID: ${PUID:-1026}
+      PGID: ${PGID:-100}
+      # 101 = "administrators" on Synology
+      EXTRA_GROUPS: ${EXTRA_GROUPS:-101}
+    volumes:
+      - ${DATA_DIR:-/volume2/docker/hermes}:/data
+      - ${COMICS_DIR}:/comics:ro
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 70s

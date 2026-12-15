@@ -42,9 +42,9 @@ login() {
     curl -fsS -c "$work/cookies" -H "Origin: $base" -H 'Content-Type: application/json' \
       --data-binary @- $base/api/auth/login | jq -er .csrf)
 }
-post() {
+send() {
   curl -fsS -b "$work/cookies" -H "Origin: $base" -H "X-Hermes-CSRF: $csrf" \
-    -H 'Content-Type: application/json' -X POST "$@"
+    -H 'Content-Type: application/json' -X "$@"
 }
 
 wait_healthy
@@ -52,8 +52,10 @@ curl -fsS $base/ | grep -qi '<div id="root"'
 [ "$(curl -s -o /dev/null -w '%{http_code}' $base/api/books)" = 401 ]
 [ "$(docker exec hermes-test stat -c %u /proc/1)" = 1026 ]
 login
-lib=$(post -d '{"name":"Test","rootPath":"/comics","type":"comics"}' $base/api/libraries | jq -er .id)
-post "$base/api/libraries/$lib/scan"; echo
+# A fresh database contains one library without a folder.
+lib=default
+send PUT -d '{"name":"Comics","rootPath":"/comics","type":"comics"}' $base/api/libraries/$lib; echo
+send POST "$base/api/libraries/$lib/scan"; echo
 book=$(curl -fsS -b "$work/cookies" "$base/api/books?libraryId=$lib" |
   jq -er '.books[0].id')
 curl -fsS -b "$work/cookies" "$base/api/books/$book/page/1" -o "$work/out.png"

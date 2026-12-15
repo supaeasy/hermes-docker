@@ -16,8 +16,8 @@ smoke test passes. `version.env` shows the current version.
    | `COMICS_DIR` | `/volume1/comics` (mounted read-only) |
    | `ADMIN_PASSWORD` | at least 12 characters, only used on the first start |
 
-3. Open `http://NAS_IP:8100`, sign in as `admin`, then add a library with the path `/comics` in
-   the settings and scan it.
+3. Open `http://NAS_IP:8100`, sign in as `admin`, then set the path of the existing library
+   "Comics" to `/comics` in the settings and scan it.
 
 - **LAN only.** Plain HTTP does not encrypt passwords; never forward this port. For HTTPS, put a
   reverse proxy in front and set `HERMES_PUBLIC_ORIGIN` to the exact `https://` address.
@@ -33,7 +33,7 @@ smoke test passes. `version.env` shows the current version.
 Inoffizielles Container-Image für Hermes (Comic- und Manga-Server für CBZ/CBR) mit unverändertem
 Originalcode. Datenordner anlegen, `docker-compose.yml` mit `NAS_IP`, `COMICS_DIR` und
 `ADMIN_PASSWORD` (mindestens 12 Zeichen) starten, `http://NAS_IP:8100` öffnen, als `admin`
-anmelden und in den Einstellungen eine Bibliothek mit dem Pfad `/comics` anlegen. Neue Versionen
+anmelden und in den Einstellungen bei der vorhandenen Bibliothek „Comics“ den Pfad `/comics` eintragen. Neue Versionen
 baut GitHub täglich automatisch; zum Aktualisieren das Image neu laden und den Stack neu starten. Nur im
 Heimnetz verwenden und den Port nie im Router freigeben.
 

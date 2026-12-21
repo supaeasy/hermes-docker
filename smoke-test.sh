@@ -67,4 +67,5 @@ docker restart -t 70 hermes-test >/dev/null
 wait_healthy
 login
 docker exec hermes-test sh -c 'ls /data/backups/*/hermes.db'
+[ "$(docker exec hermes-test stat -c %a /data/rar-index)" = 700 ]
 echo "smoke test passed"

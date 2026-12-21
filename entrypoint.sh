@@ -23,7 +23,8 @@ esac
 
 chmod 750 /data
 mkdir -p /data/cache /data/artwork /data/rar-index /data/secrets
-chmod 700 /data/secrets
+# Hermes refuses an archive index that others can read.
+chmod 700 /data/secrets /data/rar-index
 # Updates may change the database, so keep a copy of the last three versions.
 previous=$(cat /data/.version 2>/dev/null || true)
 if [ -e "$DB" ] && [ "$previous" != "$HERMES_VERSION" ]; then

@@ -20,6 +20,16 @@ with zipfile.ZipFile(f"{work}/comics/Test Comic 001.cbz", "w") as z:
     for i in range(3):
         z.writestr(f"{i+1:03}.png", png(i * 60))
 open(f"{work}/page1.png", "wb").write(png(0))
+# The font is not embedded, so the page stays blank unless the image has fonts.
+text = b"BT /F1 90 Tf 20 100 Td (PDF) Tj ET"
+open(f"{work}/comics/Test PDF 002.pdf", "wb").write(
+    b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
+    b"2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n"
+    b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 300]/Contents 4 0 R"
+    b"/Resources<</Font<</F1 5 0 R>>>>>>endobj\n"
+    b"4 0 obj<</Length " + str(len(text)).encode() + b">>stream\n" + text + b"\nendstream endobj\n"
+    b"5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n"
+    b"trailer<</Root 1 0 R>>\n%%EOF\n")
 PY
 
 # Quotes and backslashes must survive the JSON conversion.
@@ -56,10 +66,18 @@ login
 lib=default
 send PUT -d '{"name":"Comics","rootPath":"/comics","type":"comics"}' $base/api/libraries/$lib; echo
 send POST "$base/api/libraries/$lib/scan"; echo
-book=$(curl -fsS -b "$work/cookies" "$base/api/books?libraryId=$lib" |
-  jq -er '.books[0].id')
+book_id() {
+  curl -fsS -b "$work/cookies" "$base/api/books?libraryId=$lib" |
+    jq -er --arg format "$1" '.books[] | select(.format == $format).id'
+}
+book=$(book_id cbz)
 curl -fsS -b "$work/cookies" "$base/api/books/$book/page/1" -o "$work/out.png"
 cmp "$work/out.png" "$work/page1.png"
+curl -fsS -b "$work/cookies" "$base/api/books/$(book_id pdf)/page/1" -o "$work/pdf.jpg"
+file "$work/pdf.jpg" | tee /dev/stderr | grep -q '2000x3000'
+# The text leaves dark pixels.
+dark=$(docker exec -i hermes-test djpeg -grayscale -pnm < "$work/pdf.jpg" | tail -c +16 | LC_ALL=C tr -d '\200-\377' | wc -c)
+[ "$dark" -gt 10000 ]
 
 # Accounts must survive an update, and the database must be saved before it.
 docker exec hermes-test sh -c 'echo 0.0.0 > /data/.version'

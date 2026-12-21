@@ -1,7 +1,7 @@
 # Hermes for Docker
 
 Container image for [this Hermes fork](https://github.com/supaeasy/Hermes), a self-hosted comic and
-manga server (CBZ/CBR) with cover recognition for German and English comics. The original project is
+manga server (CBZ/CBR/PDF) with cover recognition for German and English comics. The original project is
 [Olivierleone/Hermes](https://github.com/Olivierleone/Hermes). GitHub Actions checks daily for a new
 version of the fork, builds it and publishes it only after the smoke test passes. `version.env`
 shows the current version.
@@ -50,7 +50,7 @@ it monthly when the container starts.
 
 ## Deutsch
 
-Container-Image für einen Hermes-Fork (Comic- und Manga-Server für CBZ/CBR) mit Cover-Erkennung für
+Container-Image für einen Hermes-Fork (Comic- und Manga-Server für CBZ/CBR/PDF) mit Cover-Erkennung für
 deutsche und englische Comics. Datenordner anlegen, `docker-compose.yml` mit `NAS_IP`, `COMICS_DIR` und
 `ADMIN_PASSWORD` (mindestens 12 Zeichen) starten, `http://NAS_IP:8100` öffnen, als `admin`
 anmelden und in den Einstellungen bei der vorhandenen Bibliothek „Comics“ den Pfad `/comics` eintragen. Neue Versionen

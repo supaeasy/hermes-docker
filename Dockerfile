@@ -21,9 +21,9 @@ RUN go build -tags hermes_web -trimpath -ldflags="-s -w" -o /out/hermes-library 
 
 FROM alpine:3.23
 # jq: safe JSON for the admin setup; setpriv: drop root; djpeg: faster covers;
-# tesseract: reads the original issues from contents pages
+# tesseract: reads the original issues from contents pages; poppler and fonts: PDF pages
 RUN apk add --no-cache ca-certificates jq libjpeg-turbo-utils setpriv tzdata \
-    tesseract-ocr tesseract-ocr-data-deu
+    font-urw-base35 poppler-utils tesseract-ocr tesseract-ocr-data-deu
 COPY --from=server /out/ /usr/local/bin/
 COPY --from=source /LICENSE /usr/share/licenses/hermes/LICENSE
 COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh

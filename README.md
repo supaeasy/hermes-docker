@@ -41,6 +41,10 @@ To identify comics by their cover, also enable the commented lines in `docker-co
 requests per hour are allowed. Details:
 [Cover recognition](https://github.com/supaeasy/Hermes/blob/main/docs/COVER-RECOGNITION.md).
 
+To let Hermes sort identified comics into `Library/` and keep the originals in `processed/`, set
+`HERMES_ORGANIZE: "1"` and remove `:ro` from the comics volume. Details:
+[Organizing](https://github.com/supaeasy/Hermes/blob/main/docs/ORGANIZING.md).
+
 ## Deutsch
 
 Container-Image für einen Hermes-Fork (Comic- und Manga-Server für CBZ/CBR/PDF) mit Cover-Erkennung für
@@ -49,6 +53,8 @@ deutsche und englische Comics. Datenordner anlegen, `docker-compose.yml` mit `NA
 anmelden und in den Einstellungen bei der vorhandenen Bibliothek „Comics“ den Pfad `/comics` eintragen. Comic-Katalog und Leselisten
 lädt Hermes unter Settings → Databases. Neue Versionen baut GitHub täglich automatisch; zum Aktualisieren das Image neu laden und den Stack neu starten. Nur im
 Heimnetz verwenden und den Port nie im Router freigeben.
+Mit `HERMES_ORGANIZE: "1"` und dem Comic-Ordner ohne `:ro` sortiert Hermes erkannte Comics nach `Library/`
+und legt die Originale in `processed/` ab.
 
 ## License
 

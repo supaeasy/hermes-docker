@@ -27,7 +27,7 @@ export ADMIN_PASSWORD='Te"st\pass $word 123'
 docker run -d --name hermes-test -p 127.0.0.1:8100:8100 \
   --security-opt no-new-privileges:true \
   -e HERMES_PUBLIC_ORIGIN=$base -e ADMIN_USER=tester -e ADMIN_PASSWORD \
-  -e EXTRA_GROUPS=101 \
+  -e EXTRA_GROUPS=101 -e READING_LISTS=1 \
   -v "$work/data:/data" -v "$work/comics:/comics:ro" "$image"
 
 wait_healthy() {
@@ -68,4 +68,6 @@ wait_healthy
 login
 docker exec hermes-test sh -c 'ls /data/backups/*/hermes.db'
 [ "$(docker exec hermes-test stat -c %a /data/rar-index)" = 700 ]
+docker exec hermes-test tesseract --list-langs | grep -qx deu
+[ "$(docker exec hermes-test find /data/reading-lists -name '*.cbl' | wc -l)" -gt 1000 ]
 echo "smoke test passed"

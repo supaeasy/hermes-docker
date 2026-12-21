@@ -42,6 +42,12 @@ Both need a comic catalog, which you build once from the Grand Comics Database:
 
 Details: [Cover recognition](https://github.com/supaeasy/Hermes/blob/main/docs/COVER-RECOGNITION.md).
 
+## Reading orders (optional)
+
+`READING_LISTS: "1"` downloads the community project
+[CBL-ReadingLists](https://github.com/DieselTech/CBL-ReadingLists) into the data folder and refreshes
+it monthly when the container starts.
+
 ## Deutsch
 
 Container-Image für einen Hermes-Fork (Comic- und Manga-Server für CBZ/CBR) mit Cover-Erkennung für

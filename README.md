@@ -29,32 +29,25 @@ shows the current version.
   the files from the backup into the data folder and set the image tag to the old version, e.g.
   `hermes:0.6.0`.
 
-## Cover recognition and multiverse pages (optional)
+## Databases (optional)
 
-Both need a comic catalog, which you build once from the Grand Comics Database:
+Settings → Databases in Hermes downloads and updates the comic catalog (Grand Comics Database, English
+and German comics) and the reading lists ([CBL-ReadingLists](https://github.com/DieselTech/CBL-ReadingLists)).
+They fill metadata, universes, reading orders and timelines and are stored in the data folder (about
+600 MB). Hermes restarts by itself after a download.
 
-1. Download the SQLite dump from https://www.comics.org/download/ (free account).
-2. Run [`gcd-to-hermes.py`](https://github.com/supaeasy/Hermes/blob/main/tools/gcd-to-hermes.py):
-   `python gcd-to-hermes.py current.zip hermes-metadata.db` (about 10 GB of free space needed).
-3. Copy `hermes-metadata.db` into the data folder and enable the commented lines in
-   `docker-compose.yml`. `GCD_USERNAME` and `GCD_PASSWORD` are your comics.org login; without them
-   only 30 requests per hour are allowed.
-
-Details: [Cover recognition](https://github.com/supaeasy/Hermes/blob/main/docs/COVER-RECOGNITION.md).
-
-## Reading orders (optional)
-
-`READING_LISTS: "1"` downloads the community project
-[CBL-ReadingLists](https://github.com/DieselTech/CBL-ReadingLists) into the data folder and refreshes
-it monthly when the container starts.
+To identify comics by their cover, also enable the commented lines in `docker-compose.yml`.
+`GCD_USERNAME` and `GCD_PASSWORD` are your comics.org login (free account); without them only 30
+requests per hour are allowed. Details:
+[Cover recognition](https://github.com/supaeasy/Hermes/blob/main/docs/COVER-RECOGNITION.md).
 
 ## Deutsch
 
 Container-Image für einen Hermes-Fork (Comic- und Manga-Server für CBZ/CBR/PDF) mit Cover-Erkennung für
 deutsche und englische Comics. Datenordner anlegen, `docker-compose.yml` mit `NAS_IP`, `COMICS_DIR` und
 `ADMIN_PASSWORD` (mindestens 12 Zeichen) starten, `http://NAS_IP:8100` öffnen, als `admin`
-anmelden und in den Einstellungen bei der vorhandenen Bibliothek „Comics“ den Pfad `/comics` eintragen. Neue Versionen
-baut GitHub täglich automatisch; zum Aktualisieren das Image neu laden und den Stack neu starten. Nur im
+anmelden und in den Einstellungen bei der vorhandenen Bibliothek „Comics“ den Pfad `/comics` eintragen. Comic-Katalog und Leselisten
+lädt Hermes unter Settings → Databases. Neue Versionen baut GitHub täglich automatisch; zum Aktualisieren das Image neu laden und den Stack neu starten. Nur im
 Heimnetz verwenden und den Port nie im Router freigeben.
 
 ## License

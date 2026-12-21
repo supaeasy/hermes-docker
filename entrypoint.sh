@@ -37,28 +37,6 @@ if [ -e "$DB" ] && [ "$previous" != "$HERMES_VERSION" ]; then
 fi
 echo "$HERMES_VERSION" > /data/.version
 
-# Community reading lists, refreshed at most once a month. They carry no
-# license, so they are fetched from their source instead of being bundled.
-if [ "${READING_LISTS:-}" = 1 ]; then
-  lists=/data/reading-lists
-  if [ -z "$(find "$lists" -maxdepth 0 -mtime -30 2>/dev/null)" ]; then
-    rm -rf "$lists.new"
-    mkdir -p "$lists.new"
-    if wget -qO- https://codeload.github.com/DieselTech/CBL-ReadingLists/tar.gz/HEAD |
-         tar xz -C "$lists.new" --strip-components 1 &&
-       [ -n "$(find "$lists.new" -name '*.cbl' | head -1)" ]; then
-      rm -rf "$lists"
-      mv "$lists.new" "$lists"
-      touch "$lists"
-      echo "hermes-docker: $(find "$lists" -name '*.cbl' | wc -l) reading lists installed"
-    else
-      rm -rf "$lists.new"
-      echo "hermes-docker: WARNING: reading lists could not be downloaded" >&2
-    fi
-  fi
-  [ ! -d "$lists" ] || export HERMES_CATALOG_DIR="$lists"
-fi
-
 find /data \( ! -user "$PUID" -o ! -group "$PGID" \) -exec chown -h "$PUID:$PGID" {} +
 
 as_user ls /comics >/dev/null 2>&1 ||

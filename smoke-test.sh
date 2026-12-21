@@ -37,7 +37,7 @@ export ADMIN_PASSWORD='Te"st\pass $word 123'
 docker run -d --name hermes-test -p 127.0.0.1:8100:8100 \
   --security-opt no-new-privileges:true \
   -e HERMES_PUBLIC_ORIGIN=$base -e ADMIN_USER=tester -e ADMIN_PASSWORD \
-  -e EXTRA_GROUPS=101 -e READING_LISTS=1 \
+  -e EXTRA_GROUPS=101 \
   -v "$work/data:/data" -v "$work/comics:/comics:ro" "$image"
 
 wait_healthy() {
@@ -87,5 +87,18 @@ login
 docker exec hermes-test sh -c 'ls /data/backups/*/hermes.db'
 [ "$(docker exec hermes-test stat -c %a /data/rar-index)" = 700 ]
 docker exec hermes-test tesseract --list-langs | grep -qx deu
+
+# Downloading the reading lists must restart Hermes inside the same container.
+started=$(docker inspect -f '{{.State.StartedAt}}' hermes-test)
+send POST $base/api/databases/update; echo
+for _ in $(seq 60); do
+  sleep 2
+  curl -s -b "$work/cookies" $base/api/databases |
+    jq -e '.working == false and .error == "" and any(.databases[]; .id == "lists" and .installed != "")' &&
+    docker logs hermes-test 2>&1 | grep -q 'External catalog synchronization' && break
+done
+docker logs hermes-test 2>&1 | grep 'Hermes restarts with new databases'
+[ "$(docker inspect -f '{{.State.StartedAt}}' hermes-test)" = "$started" ]
 [ "$(docker exec hermes-test find /data/reading-lists -name '*.cbl' | wc -l)" -gt 1000 ]
+wait_healthy
 echo "smoke test passed"

@@ -15,10 +15,7 @@ services:
       PGID: ${PGID:-100}
       # 101 = "administrators" on Synology
       EXTRA_GROUPS: ${EXTRA_GROUPS:-101}
-      # Optional: community reading lists for the reading orders
-      # READING_LISTS: "1"
-      # Optional: multiverse pages and cover recognition, see README
-      # HERMES_METADATA_DB: /data/hermes-metadata.db
+      # Optional: identify comics by their cover, see README
       # HERMES_COVER_RECOGNITION: "1"
       # HERMES_GCD_USERNAME: ${GCD_USERNAME}
       # HERMES_GCD_PASSWORD: ${GCD_PASSWORD}

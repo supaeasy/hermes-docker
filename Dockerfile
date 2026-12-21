@@ -1,10 +1,10 @@
-# Hermes (https://github.com/Olivierleone/Hermes) as a container image.
-# Unmodified upstream source, built at the commit of one release tag.
+# Hermes (https://github.com/supaeasy/Hermes) as a container image,
+# built at the commit of one release tag.
 
 ARG HERMES_COMMIT
 FROM scratch AS source
 ARG HERMES_COMMIT
-ADD https://github.com/Olivierleone/Hermes.git#${HERMES_COMMIT} /
+ADD https://github.com/supaeasy/Hermes.git#${HERMES_COMMIT} /
 
 FROM node:24-alpine AS web
 COPY --from=source /frontend /src

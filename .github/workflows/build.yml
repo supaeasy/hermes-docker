@@ -54,6 +54,9 @@ jobs:
       - name: Smoke test
         if: steps.check.outputs.build == 'true'
         run: bash smoke-test.sh hermes:test
+        env:
+          # The reading lists ask the GitHub API, which limits anonymous requests.
+          HERMES_GITHUB_TOKEN: ${{ github.token }}
       - uses: docker/login-action@v4
         if: steps.check.outputs.build == 'true'
         with:

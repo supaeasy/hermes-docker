@@ -58,8 +58,8 @@ summaries. This needs cover recognition and these lines under `environment`:
 `processed/`, set `HERMES_ORGANIZE: "1"` and remove `:ro` from the comics volume. Details:
 [Organizing](https://github.com/supaeasy/Hermes/blob/main/docs/ORGANIZING.md).
 
-**Deleting duplicates.** Several files of one issue appear as a stack, and administrators can delete
-single versions. This also needs the comics volume without `:ro`.
+**Deleting comics.** Administrators can delete a comic from its menu, and single versions when an issue
+has several files. This also needs the comics volume without `:ro`.
 
 ## Deutsch
 
@@ -90,7 +90,7 @@ Optional:
   `HERMES_METRON_ENABLED: "1"` und `HERMES_METRON_API_TOKEN` ergänzen.
 - **Einsortieren:** Mit `HERMES_ORGANIZE: "1"` und dem Comic-Ordner ohne `:ro` sortiert Hermes erkannte
   Comics nach `Library/` und legt die Originale in `processed/` ab.
-- **Doppelte Hefte löschen:** Auch dafür muss der Comic-Ordner ohne `:ro` eingebunden sein.
+- **Comics löschen** (im Menü eines Comics, bei doppelten Heften je Version): Auch dafür muss der Comic-Ordner ohne `:ro` eingebunden sein.
 
 ## License
 

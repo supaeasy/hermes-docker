@@ -19,6 +19,8 @@ services:
       # HERMES_COVER_RECOGNITION: "1"
       # HERMES_GCD_USERNAME: ${GCD_USERNAME}
       # HERMES_GCD_PASSWORD: ${GCD_PASSWORD}
+      # Optional: administrators only from the home network, see README
+      # HERMES_ADMIN_HOME_ONLY: "1"
       # Optional: sort identified comics into Library/, needs the volume below without :ro
       # HERMES_ORGANIZE: "1"
     volumes:

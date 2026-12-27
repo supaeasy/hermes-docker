@@ -26,6 +26,10 @@ test passes. `version.env` shows the current version, the
 - **HTTPS:** put a reverse proxy in front and set `HERMES_PUBLIC_ORIGIN` in `docker-compose.yml` to its
   exact address, e.g. `https://comics.example.com`. You can then only sign in at this address. With an
   `http://` address it only accepts private IP addresses ("Private network access required").
+- **Reachable from the internet:** only through the HTTPS reverse proxy, never with port 8100. Set
+  `HERMES_ADMIN_HOME_ONLY: "1"`, so that administrators have their rights only in the home network, and
+  create reader accounts for use on the road. The proxy must send `X-Forwarded-For`. Details:
+  [Authentication](https://github.com/supaeasy/Hermes/blob/main/docs/AUTHENTICATION.md#reachable-from-the-internet).
 - **Files not readable?** Set `PUID`/`PGID` to a user who may read the comics.
 - **Update:** re-pull the image and redeploy the stack. Before the first start of a new version the
   database is copied to `backups/` in the data folder (last three are kept).
@@ -73,9 +77,12 @@ Handlungsbögen. Neue Versionen baut GitHub täglich automatisch.
 3. `http://NAS_IP:8100` öffnen, als `admin` anmelden und in den Einstellungen bei der vorhandenen
    Bibliothek „Comics“ den Pfad `/comics` eintragen und scannen.
 
-- **Nur im Heimnetz verwenden** und den Port nie im Router freigeben.
+- **Nur im Heimnetz:** `http://` verschlüsselt keine Passwörter, den Port nie im Router freigeben.
 - **HTTPS:** Einen Reverse-Proxy davorsetzen und `HERMES_PUBLIC_ORIGIN` auf dessen genaue Adresse setzen,
   z. B. `https://comics.example.com`. Die Anmeldung geht dann nur noch unter dieser Adresse.
+- **Aus dem Internet erreichbar:** Nur über den HTTPS-Reverse-Proxy, nie über Port 8100. Mit
+  `HERMES_ADMIN_HOME_ONLY: "1"` haben Administratoren ihre Rechte nur im Heimnetz, für unterwegs legst du
+  Leser-Konten an. Der Proxy muss `X-Forwarded-For` mitschicken.
 - **Aktualisieren:** Image neu laden und den Stack neu starten. Die Datenbank wird vorher nach `backups/`
   im Datenordner gesichert.
 - **Zurück zur alten Version:** Container stoppen, `hermes.db`, `hermes.db-wal` und `hermes.db-shm`

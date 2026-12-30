@@ -1,0 +1,10 @@
+services:
+  tailscale:
+    environment:
+      TS_AUTHKEY: ${KEY}
+      TS_EXTRA_ARGS: --login-server=http://${HOST_IP}:8080
+configs:
+  tailscale-serve:
+    content: |
+      {"TCP": {"80": {"HTTP": true}},
+       "Web": {"hermes.tail.test:80": {"Handlers": {"/": {"Proxy": "http://${HOST_IP}:8100"}}}}}

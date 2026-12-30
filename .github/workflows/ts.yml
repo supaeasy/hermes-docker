@@ -1,0 +1,18 @@
+name: ts
+on:
+  push:
+    branches: [test-tailscale]
+permissions:
+  contents: read
+jobs:
+  ts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [real, own]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -q -t hermes:test --build-arg HERMES_COMMIT=070e0882ad580d51c6fc07111a1978889f963983 --build-arg HERMES_VERSION=0.31.0 .
+      - run: bash ts/test.sh ${{ matrix.mode }}

@@ -45,21 +45,21 @@ done
 echo "device: $ip"
 sleep 5
 
-g() { curl -s -m 15 -x http://127.0.0.1:1055 -H 'Host: hermes.tail.test' "$@"; }
+g() { curl -s -m 15 -x http://127.0.0.1:1055 "$@"; }
 code() { g -o /dev/null -w '%{http_code}' "$@" || true; }
 login() {
   code -H 'Content-Type: application/json' -H "Origin: $1" "${@:3}" \
-    -d "{\"username\":\"$2\",\"password\":\"synthetic-password\"}" "http://$ip/api/auth/login"
+    -d "{\"username\":\"$2\",\"password\":\"synthetic-password\"}" "http://hermes.tail.test/api/auth/login"
 }
 home() {
   curl -s -H 'X-Forwarded-For: 192.168.1.5' -H 'Content-Type: application/json' -H 'Origin: https://home.test' "$@"
 }
-echo "health: $(g "http://$ip/api/health")"
+echo "health: $(g "http://hermes.tail.test/api/health")"
 echo "owner through the guest address (want 401): $(login https://hermes.tail.test owner)"
 echo "owner, home origin and made-up headers (want 401): $(login https://home.test owner -H 'Tailscale-User-Login;' -H 'X-Forwarded-For: 192.168.1.5')"
 echo "foreign origin (want 403): $(login https://evil.test owner)"
-home -c jar -d '{"username":"owner","password":"synthetic-password"}' -w ' owner at home (want 200): %{http_code}\n' -o me.json "http://$HOST_IP:8100/api/auth/login"
-token=$(awk '/hermes/{print $7}' jar)
+home -D head -d '{"username":"owner","password":"synthetic-password"}' -w ' owner at home (want 200): %{http_code}\n' -o me.json "http://$HOST_IP:8100/api/auth/login"
+token=$(sed -nE 's/^Set-Cookie: __Host-hermes=([^;]+).*/\1/Ip' head)
 home -H "Cookie: __Host-hermes=$token" -H "X-Hermes-CSRF: $(jq -r .csrf me.json)" -o /dev/null \
   -d '{"username":"friend","password":"synthetic-password","role":"reader"}' -w ' create reader: %{http_code}\n' "http://$HOST_IP:8100/api/admin/users"
 echo "reader through the guest address (want 200): $(login https://hermes.tail.test friend)"
@@ -68,6 +68,6 @@ for port in 8100 443 22 5000 9002; do
 done
 echo "== after a restart"
 docker restart hermes-tailscale >/dev/null
-sleep 15
-echo "health: $(g "http://$ip/api/health")"
+sleep 12
+echo "health: $(g "http://hermes.tail.test/api/health")"
 docker logs hermes 2>&1 | grep -i refused || true
